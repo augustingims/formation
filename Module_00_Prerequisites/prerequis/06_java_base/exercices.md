@@ -378,3 +378,504 @@ public class SystemeVote {
 }
 ```
 </details>
+
+---
+
+## Exercice 5 — Création de Classes et Encapsulation
+
+**Objectif** : Modéliser un compte bancaire avec encapsulation et constructeurs.
+
+Créez une classe `CompteBancaire` avec les caractéristiques suivantes :
+
+```java
+// Champs privés : numero (String), titulaire (String), solde (double)
+
+// Constructeur paramétré initialisant les 3 champs
+
+// Getters : getNumero(), getTitulaire(), getSolde()
+
+// Setter : setTitulaire(String titulaire)
+
+// Pas de setter pour solde (lecture seule sauf via méthodes métier)
+
+// Méthodes :
+//   void deposer(double montant)    — ajoute le montant si positif
+//   boolean retirer(double montant) — retire si montant positif ET solde suffisant, retourne true si OK
+//   void afficherInfos()            — affiche le numéro, titulaire et solde
+```
+
+Créez une classe `BanqueTest` avec un `main` qui :
+1. Crée deux comptes : "Alice" (solde 1000 €) et "Bob" (solde 500 €)
+2. Effectue un dépôt de 250 € sur le compte d'Alice
+3. Effectue un retrait de 100 € sur le compte de Bob
+4. Tente un retrait de 2000 € sur le compte de Bob (doit échouer)
+5. Affiche les informations de chaque compte
+
+**Résultat attendu :**
+```
+Compte FR001 — Titulaire : Alice — Solde : 1250.0 €
+Compte FR002 — Titulaire : Bob — Solde : 400.0 €
+Retrait de 2000.0 € refusé (solde insuffisant)
+```
+
+<details>
+<summary>Solution</summary>
+
+```java
+public class CompteBancaire {
+    private String numero;
+    private String titulaire;
+    private double solde;
+
+    public CompteBancaire(String numero, String titulaire, double solde) {
+        this.numero = numero;
+        this.titulaire = titulaire;
+        this.solde = solde;
+    }
+
+    public String getNumero() { return numero; }
+    public String getTitulaire() { return titulaire; }
+    public double getSolde() { return solde; }
+
+    public void setTitulaire(String titulaire) {
+        this.titulaire = titulaire;
+    }
+
+    public void deposer(double montant) {
+        if (montant > 0) {
+            solde += montant;
+        }
+    }
+
+    public boolean retirer(double montant) {
+        if (montant > 0 && solde >= montant) {
+            solde -= montant;
+            return true;
+        }
+        return false;
+    }
+
+    public void afficherInfos() {
+        System.out.printf("Compte %s — Titulaire : %s — Solde : %.1f €%n",
+            numero, titulaire, solde);
+    }
+}
+
+public class BanqueTest {
+    public static void main(String[] args) {
+        CompteBancaire c1 = new CompteBancaire("FR001", "Alice", 1000.0);
+        CompteBancaire c2 = new CompteBancaire("FR002", "Bob", 500.0);
+
+        c1.deposer(250);
+        if (!c2.retirer(100)) {
+            System.out.println("Retrait refusé");
+        }
+        if (!c2.retirer(2000)) {
+            System.out.println("Retrait de 2000.0 € refusé (solde insuffisant)");
+        }
+
+        c1.afficherInfos();
+        c2.afficherInfos();
+    }
+}
+```
+</details>
+
+---
+
+## Exercice 6 — Héritage
+
+**Objectif** : Utiliser l'héritage et le polymorphisme pour modéliser une hiérarchie d'employés.
+
+Créez les classes suivantes :
+
+```java
+// Employe (classe parente)
+//   Champs : nom (String), salaireBase (double)
+//   Constructeur paramétré
+//   Méthode : calculerSalaire() → retourne salaireBase
+//   Méthode : afficherInfos() → affiche nom et salaire
+
+// Manager (extends Employe)
+//   Champ : bonus (double)
+//   Redéfinit calculerSalaire() → salaireBase + bonus
+//   Redéfinit afficherInfos() → affiche nom, salaire (après bonus), et "(Manager)"
+
+// Developpeur (extends Employe)
+//   Champ : langages (List<String>)
+//   Redéfinit calculerSalaire() → salaireBase + (100 * nombre de langages)
+//   Redéfinit afficherInfos() → affiche nom, salaire, et "(Développeur)"
+```
+
+Dans une classe `EntrepriseTest`, créez :
+- Un employé simple : "Sophie", 2400 €
+- Un manager : "Pierre", 2800 €, bonus 500 €
+- Deux développeurs : "Léa" (2200 €, Java, Python) et "Tom" (2100 €, JavaScript)
+
+Stockez-les dans une `List<Employe>`, puis :
+1. Affichez les infos de chacun (polymorphisme : `afficherInfos()` appelle la bonne version)
+2. Calculez et affichez le salaire total de l'entreprise
+
+**Résultat attendu :**
+```
+Sophie — 2400.0 € (Employé)
+Pierre — 3300.0 € (Manager)
+Léa — 2400.0 € (Développeur)
+Tom — 2200.0 € (Développeur)
+Salaire total : 10300.0 €
+```
+
+<details>
+<summary>Solution</summary>
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Employe {
+    protected String nom;
+    protected double salaireBase;
+
+    public Employe(String nom, double salaireBase) {
+        this.nom = nom;
+        this.salaireBase = salaireBase;
+    }
+
+    public double calculerSalaire() {
+        return salaireBase;
+    }
+
+    public void afficherInfos() {
+        System.out.println(nom + " — " + calculerSalaire() + " € (Employé)");
+    }
+}
+
+public class Manager extends Employe {
+    private double bonus;
+
+    public Manager(String nom, double salaireBase, double bonus) {
+        super(nom, salaireBase);
+        this.bonus = bonus;
+    }
+
+    @Override
+    public double calculerSalaire() {
+        return salaireBase + bonus;
+    }
+
+    @Override
+    public void afficherInfos() {
+        System.out.println(nom + " — " + calculerSalaire() + " € (Manager)");
+    }
+}
+
+public class Developpeur extends Employe {
+    private List<String> langages;
+
+    public Developpeur(String nom, double salaireBase, List<String> langages) {
+        super(nom, salaireBase);
+        this.langages = langages;
+    }
+
+    @Override
+    public double calculerSalaire() {
+        return salaireBase + (100 * langages.size());
+    }
+
+    @Override
+    public void afficherInfos() {
+        System.out.println(nom + " — " + calculerSalaire() + " € (Développeur)");
+    }
+}
+
+public class EntrepriseTest {
+    public static void main(String[] args) {
+        List<Employe> equipe = new ArrayList<>();
+        equipe.add(new Employe("Sophie", 2400.0));
+        equipe.add(new Manager("Pierre", 2800.0, 500.0));
+        equipe.add(new Developpeur("Léa", 2200.0, List.of("Java", "Python")));
+        equipe.add(new Developpeur("Tom", 2100.0, List.of("JavaScript")));
+
+        double total = 0;
+        for (Employe e : equipe) {
+            e.afficherInfos();
+            total += e.calculerSalaire();
+        }
+        System.out.println("Salaire total : " + total + " €");
+    }
+}
+```
+</details>
+
+---
+
+## Exercice 7 — Classes Abstraites et Interfaces
+
+**Objectif** : Combiner classe abstraite, héritage et interfaces.
+
+Créez les éléments suivants :
+
+```java
+// Classe abstraite Forme
+//   Champ : couleur (String)
+//   Méthodes abstraites : double calculerAire(), double calculerPerimetre()
+//   Méthode concrète : void afficherInfos() affiche la couleur, l'aire et le périmètre
+
+// Interface Dessinable
+//   Méthode : void dessiner()
+
+// Cercle extends Forme implements Dessinable
+//   Champ : rayon (double)
+//   Implémente calculerAire() (π × r²) et calculerPerimetre() (2 × π × r)
+//   Implémente dessiner() → affiche "Dessin d'un cercle de rayon X"
+
+// Rectangle extends Forme implements Dessinable
+//   Champs : longueur, largeur (double)
+//   Implémente calculerAire() (L × l) et calculerPerimetre() (2×(L+l))
+//   Implémente dessiner() → affiche "Dessin d'un rectangle L × l"
+
+// Triangle extends Forme (PAS Dessinable)
+//   Champs : base, hauteur, cote1, cote2, cote3 (double)
+//   Implémente calculerAire() (base × hauteur / 2) et calculerPerimetre()
+```
+
+Dans le `main` (classe `GeometrieTest`) :
+1. Créez une `List<Forme>` contenant un cercle, un rectangle et un triangle
+2. Pour chaque forme, affichez ses informations
+3. Si la forme est `Dessinable`, appelez aussi `dessiner()`
+
+**Résultat attendu :**
+```
+Forme rouge — Aire : 78.54 — Périmètre : 31.42
+Dessin d'un cercle de rayon 5.0
+Forme bleue — Aire : 24.00 — Périmètre : 20.00
+Dessin d'un rectangle 6.0 × 4.0
+Forme verte — Aire : 12.00 — Périmètre : 16.00
+```
+
+<details>
+<summary>Solution</summary>
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public abstract class Forme {
+    protected String couleur;
+
+    public Forme(String couleur) {
+        this.couleur = couleur;
+    }
+
+    public abstract double calculerAire();
+    public abstract double calculerPerimetre();
+
+    public void afficherInfos() {
+        System.out.printf("Forme %s — Aire : %.2f — Périmètre : %.2f%n",
+            couleur, calculerAire(), calculerPerimetre());
+    }
+}
+
+public interface Dessinable {
+    void dessiner();
+}
+
+public class Cercle extends Forme implements Dessinable {
+    private double rayon;
+
+    public Cercle(String couleur, double rayon) {
+        super(couleur);
+        this.rayon = rayon;
+    }
+
+    @Override
+    public double calculerAire() {
+        return Math.PI * rayon * rayon;
+    }
+
+    @Override
+    public double calculerPerimetre() {
+        return 2 * Math.PI * rayon;
+    }
+
+    @Override
+    public void dessiner() {
+        System.out.println("Dessin d'un cercle de rayon " + rayon);
+    }
+}
+
+public class Rectangle extends Forme implements Dessinable {
+    private double longueur;
+    private double largeur;
+
+    public Rectangle(String couleur, double longueur, double largeur) {
+        super(couleur);
+        this.longueur = longueur;
+        this.largeur = largeur;
+    }
+
+    @Override
+    public double calculerAire() {
+        return longueur * largeur;
+    }
+
+    @Override
+    public double calculerPerimetre() {
+        return 2 * (longueur + largeur);
+    }
+
+    @Override
+    public void dessiner() {
+        System.out.println("Dessin d'un rectangle " + longueur + " × " + largeur);
+    }
+}
+
+public class Triangle extends Forme {
+    private double base, hauteur, cote1, cote2, cote3;
+
+    public Triangle(String couleur, double base, double hauteur,
+                    double cote1, double cote2, double cote3) {
+        super(couleur);
+        this.base = base;
+        this.hauteur = hauteur;
+        this.cote1 = cote1;
+        this.cote2 = cote2;
+        this.cote3 = cote3;
+    }
+
+    @Override
+    public double calculerAire() {
+        return (base * hauteur) / 2;
+    }
+
+    @Override
+    public double calculerPerimetre() {
+        return cote1 + cote2 + cote3;
+    }
+}
+
+public class GeometrieTest {
+    public static void main(String[] args) {
+        List<Forme> formes = new ArrayList<>();
+        formes.add(new Cercle("rouge", 5.0));
+        formes.add(new Rectangle("bleue", 6.0, 4.0));
+        formes.add(new Triangle("verte", 6.0, 4.0, 5.0, 5.0, 6.0));
+
+        for (Forme f : formes) {
+            f.afficherInfos();
+            if (f instanceof Dessinable d) {
+                d.dessiner();
+            }
+        }
+    }
+}
+```
+</details>
+
+---
+
+## Exercice 8 — Polymorphisme
+
+**Objectif** : Exploiter le polymorphisme à travers une interface unique.
+
+Créez les éléments suivants :
+
+```java
+// Interface Paiement
+//   Méthode : void payer(double montant)
+
+// PaiementCarte implements Paiement
+//   Champ : numeroCarte (String — affiché masqué : ****XXXX)
+//   payer() affiche : "Paiement de X € par carte ****XXXX"
+
+// PaiementPayPal implements Paiement
+//   Champ : email (String)
+//   payer() affiche : "Paiement de X € via PayPal (email)"
+
+// PaiementVirement implements Paiement
+//   Champ : iban (String)
+//   payer() affiche : "Paiement de X € par virement (IBAN : XX...XX)"
+```
+
+Créez une classe `CaisieTest` avec :
+1. Une méthode `traiterPaiement(Paiement methode, double montant)` qui appelle `payer()`
+2. Un `main` qui crée un tableau de `Paiement` contenant les 3 types
+3. Boucle sur le tableau pour payer 150.50 € avec chaque méthode, puis appelle `traiterPaiement` une fois de plus avec une carte
+
+**Résultat attendu :**
+```
+Paiement de 150.5 € par carte ****1234
+Paiement de 150.5 € via PayPal (alice@exemple.com)
+Paiement de 150.5 € par virement (IBAN : FR76...)
+Paiement de 99.99 € par carte ****5678
+```
+
+<details>
+<summary>Solution</summary>
+
+```java
+public interface Paiement {
+    void payer(double montant);
+}
+
+public class PaiementCarte implements Paiement {
+    private String numeroCarte;
+
+    public PaiementCarte(String numeroCarte) {
+        this.numeroCarte = numeroCarte;
+    }
+
+    @Override
+    public void payer(double montant) {
+        String masque = "****" + numeroCarte.substring(numeroCarte.length() - 4);
+        System.out.println("Paiement de " + montant + " € par carte " + masque);
+    }
+}
+
+public class PaiementPayPal implements Paiement {
+    private String email;
+
+    public PaiementPayPal(String email) {
+        this.email = email;
+    }
+
+    @Override
+    public void payer(double montant) {
+        System.out.println("Paiement de " + montant + " € via PayPal (" + email + ")");
+    }
+}
+
+public class CaisseTest {
+    public static void traiterPaiement(Paiement methode, double montant) {
+        methode.payer(montant);
+    }
+
+    public static void main(String[] args) {
+        Paiement[] methodes = {
+            new PaiementCarte("1234567812341234"),
+            new PaiementPayPal("alice@exemple.com"),
+            new PaiementVirement("FR7612345678901234567890123")
+        };
+
+        for (Paiement p : methodes) {
+            traiterPaiement(p, 150.50);
+        }
+
+        traiterPaiement(new PaiementCarte("9876543298765678"), 99.99);
+    }
+}
+
+public class PaiementVirement implements Paiement {
+    private String iban;
+
+    public PaiementVirement(String iban) {
+        this.iban = iban;
+    }
+
+    @Override
+    public void payer(double montant) {
+        System.out.println("Paiement de " + montant + " € par virement (IBAN : " + iban + ")");
+    }
+}
+```
+</details>

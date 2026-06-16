@@ -629,6 +629,581 @@ String nomJour = switch (jour) {
 
 ---
 
+## 13. Classes et Objets
+
+La **Programmation Orientée Objet (POO)** est au cœur de Java. Tout en Java est un objet, sauf les types primitifs. Une **classe** est un modèle ( blueprint ) qui définit les caractéristiques et comportements d'un objet.
+
+### Déclaration d'une classe simple
+
+```java
+public class Personne {
+    // Champs (attributs / propriétés)
+    String nom;
+    int age;
+
+    // Méthode
+    void sePresenter() {
+        System.out.println("Bonjour, je suis " + nom + " et j'ai " + age + " ans.");
+    }
+}
+```
+
+### Créer et utiliser un objet
+
+```java
+public class MainPersonne {
+    public static void main(String[] args) {
+        // Instanciation : création d'un objet à partir de la classe
+        Personne p1 = new Personne();
+        p1.nom = "Alice";
+        p1.age = 30;
+        p1.sePresenter();  // Bonjour, je suis Alice et j'ai 30 ans.
+    }
+}
+```
+
+### Constructeurs
+
+Un **constructeur** est une méthode spéciale appelée automatiquement lors de la création d'un objet. Il porte le même nom que la classe et n'a pas de type de retour.
+
+```java
+public class Personne {
+    String nom;
+    int age;
+
+    // Constructeur par défaut (sans paramètre)
+    public Personne() {
+        this.nom = "Inconnu";
+        this.age = 0;
+    }
+
+    // Constructeur paramétré
+    public Personne(String nom, int age) {
+        this.nom = nom;    // this.nom = champ de l'objet | nom = paramètre
+        this.age = age;
+    }
+
+    void sePresenter() {
+        System.out.println("Bonjour, je suis " + nom + " et j'ai " + age + " ans.");
+    }
+}
+```
+
+```java
+Personne p1 = new Personne();                 // Constructeur par défaut
+Personne p2 = new Personne("Bob", 25);        // Constructeur paramétré
+```
+
+> **Surcharge de constructeurs** : une classe peut avoir plusieurs constructeurs avec des paramètres différents, comme pour les méthodes.
+
+### Encapsulation : `private`, getters et setters
+
+L'encapsulation consiste à protéger les données en les rendant inaccessibles depuis l'extérieur, et à fournir des méthodes pour y accéder.
+
+```java
+public class CompteBancaire {
+    // Champs privés — accessibles uniquement dans cette classe
+    private String numero;
+    private String titulaire;
+    private double solde;
+
+    // Constructeur
+    public CompteBancaire(String numero, String titulaire, double soldeInitial) {
+        this.numero = numero;
+        this.titulaire = titulaire;
+        this.solde = soldeInitial;
+    }
+
+    // Getter — lecture d'un champ privé
+    public String getNumero() {
+        return numero;
+    }
+
+    public String getTitulaire() {
+        return titulaire;
+    }
+
+    public double getSolde() {
+        return solde;
+    }
+
+    // Setter — modification contrôlée
+    public void setTitulaire(String titulaire) {
+        this.titulaire = titulaire;
+    }
+
+    // Pas de setter pour solde (lecture seule sauf via méthodes métier)
+
+    public void deposer(double montant) {
+        if (montant > 0) {
+            solde += montant;
+        }
+    }
+
+    public boolean retirer(double montant) {
+        if (montant > 0 && solde >= montant) {
+            solde -= montant;
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public String toString() {
+        return "Compte " + numero + " de " + titulaire + " : " + solde + " €";
+    }
+}
+```
+
+```java
+CompteBancaire cb = new CompteBancaire("FR123", "Alice", 1000.0);
+cb.deposer(500);
+cb.retirer(200);
+System.out.println(cb.getSolde());   // 1300.0
+// cb.solde = 999999; // ERREUR : solde est private !
+```
+
+> **Convention** : les champs sont `private`, les getters/setters sont `public`. Le nom du getter pour un champ `age` est `getAge()` (ou `isAge()` pour un booléen).
+
+### Variable de classe (`static`)
+
+Une variable `static` appartient à la classe, pas aux instances. Elle est partagée par tous les objets.
+
+```java
+public class Utilisateur {
+    private static int compteur = 0;   // Variable de classe
+    private int id;                     // Variable d'instance
+
+    public Utilisateur() {
+        compteur++;
+        this.id = compteur;
+    }
+
+    public static int getNombreUtilisateurs() {
+        return compteur;  // On ne peut pas accéder à `id` ici (pas d'instance)
+    }
+}
+```
+
+```java
+Utilisateur u1 = new Utilisateur();
+Utilisateur u2 = new Utilisateur();
+System.out.println(Utilisateur.getNombreUtilisateurs());  // 2
+```
+
+> **Appel d'une méthode `static`** : `NomClasse.methode()` (pas besoin d'objet).
+
+---
+
+## 14. Héritage
+
+L'**héritage** permet de créer une nouvelle classe à partir d'une classe existante. La classe enfant hérite des champs et méthodes de la classe parente.
+
+### `extends` et `super`
+
+```java
+// Classe parente (superclasse)
+public class Vehicule {
+    protected String marque;  // accessible aux classes enfants
+    protected int vitesse;
+
+    public Vehicule(String marque) {
+        this.marque = marque;
+        this.vitesse = 0;
+    }
+
+    public void accelerer(int increment) {
+        vitesse += increment;
+        System.out.println(marque + " accélère à " + vitesse + " km/h");
+    }
+}
+
+// Classe enfant (sous-classe)
+public class Voiture extends Vehicule {
+    private int nombrePortes;
+
+    public Voiture(String marque, int nombrePortes) {
+        super(marque);  // Appelle le constructeur parent
+        this.nombrePortes = nombrePortes;
+    }
+
+    @Override
+    public void accelerer(int increment) {
+        super.accelerer(increment);  // Appelle la version parent
+        System.out.println("La voiture roule silencieusement.");
+    }
+
+    public void klaxonner() {
+        System.out.println("Tut tut !");
+    }
+}
+```
+
+```java
+Voiture v = new Voiture("Toyota", 5);
+v.accelerer(50);   // Toyota accélère à 50 km/h + La voiture roule silencieusement.
+v.klaxonner();     // Tut tut !
+```
+
+> **`super`** sert à appeler le constructeur parent ou une méthode parent redéfinie.
+> **`@Override`** indique qu'on redéfinit une méthode parente — le compilateur vérifie l'existence de la méthode.
+
+### `protected`
+
+Le modificateur `protected` rend un membre accessible :
+- dans la classe elle-même
+- dans les classes du même package
+- dans les sous-classes (même dans un autre package)
+
+```java
+public class Animal {
+    protected String nom;  // Les enfants peuvent y accéder directement
+}
+
+public class Chien extends Animal {
+    public void aboyer() {
+        System.out.println(nom + " aboie");  // OK : nom est protected
+    }
+}
+```
+
+### La classe `Object`
+
+En Java, **toute classe hérite implicitement de `java.lang.Object`**. Cela signifie que toute classe dispose des méthodes suivantes :
+
+- `toString()` — représentation textuelle de l'objet
+- `equals(Object obj)` — comparaison de contenu (par défaut, compare les références)
+- `hashCode()` — code de hachage (utilisé dans les HashMap)
+
+Il est recommandé de redéfinir ces méthodes dans vos classes métier :
+
+```java
+public class Personne {
+    private String nom;
+    private int age;
+
+    public Personne(String nom, int age) {
+        this.nom = nom;
+        this.age = age;
+    }
+
+    @Override
+    public String toString() {
+        return "Personne{nom='" + nom + "', age=" + age + "}";
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;                    // Même référence
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Personne personne = (Personne) obj;
+        return age == personne.age && nom.equals(personne.nom);
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(nom, age);
+    }
+}
+```
+
+```java
+Personne p1 = new Personne("Alice", 30);
+Personne p2 = new Personne("Alice", 30);
+System.out.println(p1.equals(p2));  // true (même contenu)
+System.out.println(p1.toString());  // Personne{nom='Alice', age=30}
+```
+
+> **`Objects.hash()`** (Java 7+) simplifie le calcul du hashCode.
+
+---
+
+## 15. Classes Abstraites et Interfaces
+
+Ces deux mécanismes permettent de définir des **contrats** et du code partagé, mais avec des objectifs différents.
+
+### Classe abstraite (`abstract class`)
+
+Une classe abstraite **ne peut pas être instanciée**. Elle sert de base pour des classes concrètes. Elle peut contenir des méthodes abstraites (sans corps) et des méthodes concrètes (avec code).
+
+```java
+public abstract class Forme {
+    protected String couleur;
+
+    public Forme(String couleur) {
+        this.couleur = couleur;
+    }
+
+    // Méthode abstraite — les enfants DOIVENT l'implémenter
+    public abstract double calculerAire();
+
+    // Méthode concrète — partagée par toutes les formes
+    public void afficherInfos() {
+        System.out.println("Couleur : " + couleur + ", Aire : " + calculerAire());
+    }
+}
+```
+
+```java
+public class Cercle extends Forme {
+    private double rayon;
+
+    public Cercle(String couleur, double rayon) {
+        super(couleur);
+        this.rayon = rayon;
+    }
+
+    @Override
+    public double calculerAire() {
+        return Math.PI * rayon * rayon;
+    }
+}
+```
+
+```java
+// Forme f = new Forme("rouge"); // ERREUR : impossible d'instancier une classe abstraite
+Forme c = new Cercle("bleu", 5.0);
+c.afficherInfos();  // Couleur : bleu, Aire : 78.54...
+```
+
+### Interface (`interface`)
+
+Une interface définit un **contrat** : une liste de méthodes que la classe doit implémenter. Une classe peut implémenter **plusieurs** interfaces.
+
+```java
+public interface Volant {
+    void voler();  // Implicitement public et abstract
+}
+
+public interface Motorise {
+    void demarrerMoteur();
+}
+```
+
+```java
+public class Avion implements Volant, Motorise {
+    @Override
+    public void voler() {
+        System.out.println("L'avion vole à 10 000 mètres d'altitude.");
+    }
+
+    @Override
+    public void demarrerMoteur() {
+        System.out.println("Moteurs à réaction démarrés.");
+    }
+}
+```
+
+### Méthodes `default` dans les interfaces (Java 8+)
+
+Depuis Java 8, une interface peut contenir des méthodes avec une implémentation par défaut :
+
+```java
+public interface Logger {
+    void log(String message);
+
+    // Méthode par défaut : les classes n'ont pas besoin de l'implémenter
+    default void logError(String message) {
+        log("[ERROR] " + message);
+    }
+}
+```
+
+```java
+public class ConsoleLogger implements Logger {
+    @Override
+    public void log(String message) {
+        System.out.println(message);
+    }
+}
+```
+
+```java
+Logger logger = new ConsoleLogger();
+logger.log("Démarrage...");
+logger.logError("Fichier introuvable"); // Utilise l'implémentation par défaut
+```
+
+### Résumé des différences
+
+| Caractéristique | Classe abstraite | Interface |
+|-----------------|------------------|-----------|
+| Instanciable | Non | Non |
+| Héritage multiple | Non (une seule classe parente) | Oui (plusieurs interfaces) |
+| Méthodes avec corps | Oui | Oui (depuis Java 8 avec `default` et `static`) |
+| Méthodes abstraites | Oui | Oui (implicitement) |
+| Variables | Tous types | `public static final` par défaut (constantes) |
+| Objectif | Partager du code, modéliser un "est-un" | Définir un contrat/comportement |
+
+### Exemple combiné : héritage + interface
+
+```java
+public abstract class Animal {
+    protected String nom;
+
+    public Animal(String nom) {
+        this.nom = nom;
+    }
+
+    public abstract void faireDuBruit();
+}
+
+public interface Nageant {
+    void nager();
+}
+
+public class Canard extends Animal implements Volant, Nageant {
+    public Canard(String nom) {
+        super(nom);
+    }
+
+    @Override
+    public void faireDuBruit() {
+        System.out.println(nom + " fait Coin-coin !");
+    }
+
+    @Override
+    public void voler() {
+        System.out.println(nom + " bat des ailes.");
+    }
+
+    @Override
+    public void nager() {
+        System.out.println(nom + " nage sur l'eau.");
+    }
+}
+```
+
+---
+
+## 16. Polymorphisme
+
+Le **polymorphisme** signifie « plusieurs formes ». En Java, c'est la capacité d'une référence de type parent à manipuler des objets de types enfants. Cela permet d'écrire du code générique et extensible.
+
+### Principe de base
+
+```java
+Animal a1 = new Chien("Rex");   // OK : un Chien EST UN Animal
+Animal a2 = new Chat("Minou");    // OK : un Chat EST UN Animal
+```
+
+La variable est de type `Animal`, mais l'objet réel créé est un `Chien` ou un `Chat`. Appeler une méthode sur `a1` exécute la version définie dans `Chien` (si elle a été redéfinie).
+
+### Exemple complet
+
+```java
+public class Animal {
+    protected String nom;
+
+    public Animal(String nom) {
+        this.nom = nom;
+    }
+
+    public void faireDuBruit() {
+        System.out.println(nom + " fait un bruit indéterminé");
+    }
+}
+
+public class Chien extends Animal {
+    public Chien(String nom) {
+        super(nom);
+    }
+
+    @Override
+    public void faireDuBruit() {
+        System.out.println(nom + " aboie : Wouf !");
+    }
+}
+
+public class Chat extends Animal {
+    public Chat(String nom) {
+        super(nom);
+    }
+
+    @Override
+    public void faireDuBruit() {
+        System.out.println(nom + " miaule : Miaou !");
+    }
+}
+
+public class Ferme {
+    public static void main(String[] args) {
+        Animal[] animaux = {
+            new Chien("Rex"),
+            new Chat("Minou"),
+            new Chien("Max")
+        };
+
+        // La méthode appelée dépend du type RÉEL de l'objet
+        for (Animal a : animaux) {
+            a.faireDuBruit();
+        }
+        // Rex aboie : Wouf !
+        // Minou miaule : Miaou !
+        // Max aboie : Wouf !
+    }
+}
+```
+
+> **Liaison dynamique** : Java détermine à l'exécution (pas à la compilation) quelle version de la méthode appeler, selon le type réel de l'objet.
+
+### Utilisation avec List
+
+```java
+List<Animal> animaux = new ArrayList<>();
+animaux.add(new Chien("Rex"));
+animaux.add(new Chat("Minou"));
+
+for (Animal a : animaux) {
+    a.faireDuBruit();  // Chaque animal fait son propre bruit
+}
+```
+
+### `instanceof` et Pattern Matching (Java 16+)
+
+Pour tester le type réel d'un objet et le caster en toute sécurité :
+
+```java
+for (Animal a : animaux) {
+    if (a instanceof Chien chien) {  // Pattern matching
+        System.out.println(chien.nom + " peut être dressé");
+    } else if (a instanceof Chat chat) {
+        System.out.println(chat.nom + " grimpe aux arbres");
+    }
+}
+```
+
+> **Avant Java 16**, il fallait écrire :
+> ```java
+> if (a instanceof Chien) {
+>     Chien chien = (Chien) a;  // cast explicite
+>     // ...
+> }
+> ```
+
+### Polymorphisme et méthodes statiques
+
+```java
+public class Vehicule {
+    public static void info() {
+        System.out.println("Je suis un véhicule");
+    }
+}
+
+public class Avion extends Vehicule {
+    public static void info() {
+        System.out.println("Je vole");
+    }
+}
+
+Vehicule v = new Avion();
+v.info();  // Appelle Vehicule.info() — pas de polymorphisme pour static !
+```
+
+> **Attention** : les méthodes `static` ne sont pas redéfinissables. Elles sont liées à la classe, pas à l'instance.
+
+---
+
 ## Récapitulatif
 
 | Concept | Java | Équivalent JS |
@@ -642,6 +1217,12 @@ String nomJour = switch (jour) {
 | Liste dynamique | `List<String> l = new ArrayList<>();` | `const l = [];` |
 | Map | `Map<String,Integer> m = new HashMap<>();` | `const m = {};` |
 | Exception | `throw new IllegalArgumentException("msg")` | `throw new Error("msg")` |
+| Classe | `public class A { int x; }` | `class A { constructor() { this.x = 0; } }` |
+| Constructeur | `public A(int x) { this.x = x; }` | `constructor(x) { this.x = x; }` |
+| Héritage | `class B extends A` | `class B extends A` |
+| Interface | `interface I { void m(); }` | Pas d'équivalent natif (protocole implicite) |
+| Classe abstraite | `abstract class A` | Pas d'équivalent direct |
+| Polymorphisme | `Animal a = new Chien();` | `let a = new Chien();` (duck typing) |
 
 ---
 
